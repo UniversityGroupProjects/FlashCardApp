@@ -3,3 +3,8 @@ uvicorn[standard]
 sqlalchemy
 alembic
 psycopg[binary]
+pydantic[email]
+pyjwt
+bcrypt
+pytest
+httpx
