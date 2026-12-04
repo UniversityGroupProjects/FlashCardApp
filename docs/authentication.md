@@ -10,12 +10,12 @@ Users can create an account, log in and log out. The backend gives every logged-
 4. On page load the frontend checks the saved token with `GET /api/auth/me`. If the token is invalid or expired, the user sees the login page again.
 5. "Log out" simply removes the token from the browser.
 
-Passwords are never stored as plain text. They are hashed with bcrypt. Emails are stored in lower case, so `Anna@Mail.com` and `anna@mail.com` are the same account.
+A password must be 8 to 20 characters long. The limit is set in one place, `PASSWORD_MAX_LENGTH` in `backend/modules/accounts/schemas.py`, and in the form (`maxLength` in `AuthPage.tsx`). Passwords are never stored as plain text. They are hashed with bcrypt. Emails are stored in lower case, so `Anna@Mail.com` and `anna@mail.com` are the same account.
 
 ## API endpoints
 
-- `POST /api/auth/register` – body `{"name", "email", "password"}`. Returns `201` with `{"access_token", "token_type", "user"}`. Returns `409` if the email is already used and `422` if the data is invalid (password shorter than 8 characters, wrong email, empty name).
-- `POST /api/auth/login` – body `{"email", "password"}`. Returns `200` with the same response as register, or `401` "Incorrect email or password".
+- `POST /api/auth/register` – body `{"name", "email", "password"}`. Returns `201` with `{"access_token", "token_type", "user"}`. Returns `409` if the email is already used and `422` if the data is invalid (password shorter than 8 or longer than 20 characters, wrong email, empty name).
+- `POST /api/auth/login` – body `{"email", "password"}`. Returns `200` with the same response as register, or `401` "Incorrect email or password". A password longer than 20 characters returns `422`.
 - `GET /api/auth/me` – needs the header `Authorization: Bearer <token>`. Returns the current user, or `401`.
 
 You can try all endpoints at http://localhost:8000/docs. Use the "Authorize" button to paste a token.

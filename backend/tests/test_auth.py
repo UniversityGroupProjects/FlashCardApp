@@ -29,6 +29,8 @@ def test_register_same_email_twice_fails(client):
 
 def test_register_validates_input(client):
     assert register(client, password="short").status_code == 422
+    assert register(client, password="a" * 21).status_code == 422
+    assert register(client, password="\U0001F600" * 19).status_code == 422  # 76 bytes
     assert register(client, email="not-an-email").status_code == 422
     assert register(client, name="   ").status_code == 422
 
@@ -67,3 +69,20 @@ def test_me_requires_valid_token(client):
     response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     assert response.json()["email"] == "anna@example.com"
+
+
+def test_password_of_exactly_20_characters(client):
+    password = "a" * 20
+    assert register(client, password=password).status_code == 201
+    response = client.post(
+        "/api/auth/login", json={"email": USER["email"], "password": password}
+    )
+    assert response.status_code == 200
+
+
+def test_login_with_too_long_password(client):
+    register(client)
+    response = client.post(
+        "/api/auth/login", json={"email": USER["email"], "password": "a" * 21}
+    )
+    assert response.status_code == 422

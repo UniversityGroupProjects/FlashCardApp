@@ -2,12 +2,14 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+PASSWORD_MAX_LENGTH = 20
+
 
 class RegisterRequest(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     email: EmailStr
-    # bcrypt only uses the first 72 bytes of a password, so longer ones are rejected.
-    password: str = Field(min_length=8, max_length=72)
+    # Password length rules: 8 to 20 characters (PASSWORD_MAX_LENGTH).
+    password: str = Field(min_length=8, max_length=PASSWORD_MAX_LENGTH)
 
     @field_validator("name")
     @classmethod
@@ -20,6 +22,8 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def check_password_bytes(cls, value: str) -> str:
+        # bcrypt accepts at most 72 bytes. 20 characters with emoji or other
+        # 4-byte symbols can be longer than that, so check the bytes as well.
         if len(value.encode("utf-8")) > 72:
             raise ValueError("Password is too long")
         return value
@@ -27,7 +31,7 @@ class RegisterRequest(BaseModel):
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=1, max_length=200)
+    password: str = Field(min_length=1, max_length=PASSWORD_MAX_LENGTH)
 
 
 class UserRead(BaseModel):

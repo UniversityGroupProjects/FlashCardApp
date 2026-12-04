@@ -109,7 +109,7 @@ export default function AuthPage() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={isRegister ? "new-password" : "current-password"}
               minLength={isRegister ? 8 : undefined}
-              maxLength={72}
+              maxLength={20}
               required
             />
           </label>
@@ -127,7 +127,7 @@ export default function AuthPage() {
             </label>
           )}
 
-          {isRegister && <p className="auth-hint">At least 8 characters.</p>}
+          {isRegister && <p className="auth-hint">8 to 20 characters.</p>}
 
           {error && (
             <p className="auth-error" role="alert">
